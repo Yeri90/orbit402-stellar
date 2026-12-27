@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orbit402 — Atomic HTTP 402 Cross-Stablecoin Agent Payments & SLA Escrows on Stellar</title>
+  <meta name="description" content="Live Stellar Testnet verification studio and x402 invoice verifier for cross-asset SDEX path-payments and time-locked Claimable Balance SLA escrows." />
+  <style>
+    :root {
+      --bg: #060a12;
+      --panel: #0d1424;
+      --panel-2: #121c32;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #facc15;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --purple: #a855f7;
+      --red: #fb7185;
+      --mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+      --sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background: radial-gradient(circle at 10% 0%, rgba(56, 189, 248, 0.14), transparent 36%),
+                  radial-gradient(circle at 88% 5%, rgba(250, 204, 21, 0.10), transparent 35%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 28px 20px 64px;
+      min-height: 100vh;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; padding-bottom: 22px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo {
+      width: 46px; height: 46px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--cyan), var(--gold));
+      color: #05080f; font-family: var(--mono); font-weight: 800; font-size: 1.05rem;
+      display: grid; place-items: center;
+    }
+    h1 { font-size: 1.36rem; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.88rem; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      font-family: var(--mono); font-size: 0.74rem; padding: 5px 11px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .badge.gold {
+      background: rgba(250, 204, 21, 0.12); color: var(--gold); border-color: rgba(250, 204, 21, 0.3);
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .card {
+      background: rgba(13, 20, 36, 0.88); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px 20px; backdrop-filter: blur(12px);
+    }
+    .kpi-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi-val { font-family: var(--mono); font-size: 1.35rem; font-weight: 700; margin-top: 6px; }
+    .kpi-sub { font-family: var(--mono); font-size: 0.76rem; color: var(--emerald); margin-top: 4px; }
+    .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; margin-bottom: 18px; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+    h2 { font-size: 1.04rem; font-weight: 600; margin-bottom: 6px; }
+    .desc { font-size: 0.83rem; color: var(--muted); margin-bottom: 14px; }
+    table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 0.79rem; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.1); }
+    th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 600; }
+    .ok { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+    .path { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; }
+    .escrow { background: rgba(250, 204, 21, 0.16); color: var(--gold); }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    input, select {
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+      padding: 9px 12px; border-radius: 10px; font-family: var(--mono); font-size: 0.81rem; flex: 1; min-width: 170px;
+    }
+    button {
+      background: linear-gradient(135deg, var(--cyan), #0284c7); color: #04101d; font-weight: 700;
+      border: none; padding: 9px 15px; border-radius: 10px; cursor: pointer; font-size: 0.83rem;
+    }
+    button:hover { opacity: 0.93; }
+    pre {
+      background: #050811; border: 1px solid var(--border); border-radius: 12px;
+      padding: 13px; overflow-x: auto; font-family: var(--mono); font-size: 0.76rem; color: #cbd5e1; margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">402</div>
+        <div>
+          <h1>Orbit402 — Cross-Stablecoin Agent Payments &amp; SLA Escrow Studio</h1>
+          <div class="subtitle">HTTP 402 (x402) SHA-256 Memo Binding • Atomic XLM→Stablecoin SDEX Path Settlement • Claimable Balance Escrows</div>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="badge">Live Horizon Testnet</span>
+        <span class="badge gold">Stellar Hacks: Full Orbit 2026</span>
+      </div>
+    </header>
+
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Stellar Testnet Latest Ledger</div>
+        <div class="kpi-val" id="kpiLedger">Connecting...</div>
+        <div class="kpi-sub" id="kpiCore">horizon-testnet.stellar.org</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Tokenized Dollar Asset</div>
+        <div class="kpi-val">ORBITUSD</div>
+        <div class="kpi-sub">Issuer: GBH2EL...QKHEK</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Verified x402 Settlements</div>
+        <div class="kpi-val" id="kpiVerified">Probing...</div>
+        <div class="kpi-sub">Direct + Atomic SDEX PathPayment</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">On-Chain SLA Escrow</div>
+        <div class="kpi-val" id="kpiEscrow">25.00 ORBITUSD</div>
+        <div class="kpi-sub" id="kpiEscrowStatus">Verifying Claimable Balance...</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>1. Live On-Chain Stellar Testnet Proof Explorer</h2>
+        <p class="desc">
+          Queries <code>https://horizon-testnet.stellar.org</code> live in your browser to verify every transaction executed by <code>python scripts/run_testnet_demo.py</code>. Click any row to inspect its raw ledger &amp; MemoHash proof.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Workflow Step</th>
+              <th>Mode</th>
+              <th>Ledger</th>
+              <th>Status</th>
+              <th>Explorer</th>
+            </tr>
+          </thead>
+          <tbody id="proofBody">
+            <tr><td colspan="5" style="color:var(--muted)">Fetching live transaction records from Stellar Horizon Testnet...</td></tr>
+          </tbody>
+        </table>
+        <pre id="txInspector">// Click "Inspect" on any verified transaction above to view its live Horizon JSON record & MemoHash binding.</pre>
+      </div>
+
+      <div class="card">
+        <h2>2. Interactive x402-stellar Challenge &amp; SHA-256 Memo Builder</h2>
+        <p class="desc">
+          Generates deterministic <code>WWW-Authenticate: x402-stellar</code> headers with canonical SHA-256 <code>MemoHash</code> binding so replay or cross-endpoint invoice spoofing is cryptographically rejected.
+        </p>
+        <div class="controls">
+          <input type="text" id="resPath" value="/v1/rwa/treasury-yield" placeholder="API Resource Path" />
+          <input type="text" id="reqAmt" value="1.25" style="max-width:110px" placeholder="Amount" />
+        </div>
+        <div class="controls">
+          <select id="reqAsset">
+            <option value="ORBITUSD:GBH2ELOUVXE4Q6WUIMDD5HOYQKLQTGC3SA3XMV6CRKDS3N3JNSMQKHEK">ORBITUSD (Testnet RWA Dollar)</option>
+            <option value="native">XLM (Native)</option>
+          </select>
+          <button onclick="buildChallenge()">Generate HTTP 402 Header</button>
+        </div>
+        <pre id="challengeOut">// Generating canonical x402-stellar challenge...</pre>
+
+        <h2 style="margin-top:18px;">3. Live Horizon Transaction Verifier</h2>
+        <p class="desc">Paste any Stellar Testnet transaction hash to verify its operations, MemoHash, and settlement finality live.</p>
+        <div class="controls">
+          <input type="text" id="customTx" value="f1af34f458c082171cc9076f9da8e9672f46300ce22dca3669eff7ed8366437f" />
+          <button onclick="inspectTx(document.getElementById('customTx').value.trim())">Verify on Horizon</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>4. Live On-Chain Claimable Balance SLA Escrow Predicate Audit</h2>
+      <p class="desc">
+        Verifies Claimable Balance ID <code>0000000086825501d2c540e528f8894b3d5228edbc25851fbb51fd986501680740c8a0bf</code> directly from Horizon Testnet—showing both the AI Provider's delivery claim predicate and the Buyer Agent's time-locked clawback/refund predicate.
+      </p>
+      <pre id="cbOut">Querying https://horizon-testnet.stellar.org/claimable_balances/0000000086825501d2c540e528f8894b3d5228edbc25851fbb51fd986501680740c8a0bf ...</pre>
+    </div>
+  </div>
+
+  <script>
+    const HORIZON = "https://horizon-testnet.stellar.org";
+    const PASSPHRASE = "Test SDF Network ; September 2015";
+    const MERCHANT = "GCA2UTCZJRX6ZUSL5QZZN7ZFZ5JJEC7FTODA6ZYHI6ADCPDXREEZMXWO";
+    const CLAIMABLE_ID = "0000000086825501d2c540e528f8894b3d5228edbc25851fbb51fd986501680740c8a0bf";
+
+    const PROOFS = [
+      { label: "1. ORBITUSD Trustline Setup", badge: "ok", mode: "change_trust", hash: "d623dd781cb6894221dd4ef7589b164a1f835fc259b1834ff4d9516a4de01213" },
+      { label: "2. RWA Stablecoin Mint (5,100 ORBITUSD)", badge: "ok", mode: "payment", hash: "9cb099ba0a02381e1061cc512e4568e309a4e205f27818900ebe36b7cb55cc18" },
+      { label: "3. SDEX Liquidity Offer (ORBITUSD/XLM)", badge: "path", mode: "manage_sell_offer", hash: "eeecbc224e5ec6b64689ff48dcfab5bbc6c36a604e7d6c08eaeed0fafc292a4f" },
+      { label: "4. x402 Direct Stablecoin Settlement", badge: "ok", mode: "x402 + MemoHash", hash: "d33f1462c7c70756ac0d946d74bda6735695ccd6fd9fabfbc9426cb789984e2a" },
+      { label: "5. x402 Atomic XLM→ORBITUSD PathPayment", badge: "path", mode: "SDEX PathPayment", hash: "f1af34f458c082171cc9076f9da8e9672f46300ce22dca3669eff7ed8366437f" },
+      { label: "6. Time-Bounded SLA Claimable Escrow", badge: "escrow", mode: "ClaimableBalance", hash: "a565c2ac19ab5fe237dd923292953fbaef26b76000538f4e79390d13138e116b" }
+    ];
+
+    async function loadHorizonStatus() {
+      try {
+        const res = await fetch(`${HORIZON}/`);
+        const d = await res.json();
+        document.getElementById("kpiLedger").textContent = `#${Number(d.history_latest_ledger).toLocaleString()}`;
+        document.getElementById("kpiCore").textContent = d.core_version.split(" ")[0] + " (Live Testnet)";
+      } catch (e) {
+        document.getElementById("kpiLedger").textContent = "Offline";
+      }
+    }
+
+    async function loadProofs() {
+      const tbody = document.getElementById("proofBody");
+      let okCount = 0;
+      const rows = await Promise.all(PROOFS.map(async p => {
+        try {
+          const r = await fetch(`${HORIZON}/transactions/${p.hash}`);
+          const d = await r.json();
+          if (d.successful) okCount++;
+          return `<tr>
+            <td><strong>${p.label}</strong></td>
+            <td><span class="pill ${p.badge}">${p.mode}</span></td>
+            <td>#${d.ledger_attr}</td>
+            <td><span class="pill ok">${d.successful ? "CONFIRMED" : "FAILED"}</span></td>
+            <td>
+              <a href="#" onclick="inspectTx('${p.hash}');return false;">Inspect</a> ·
+              <a href="https://stellar.expert/explorer/testnet/tx/${p.hash}" target="_blank" rel="noopener">Expert ↗</a>
+            </td>
+          </tr>`;
+        } catch (err) {
+          return `<tr><td>${p.label}</td><td colspan="4">Error loading ${p.hash.slice(0,10)}...</td></tr>`;
+        }
+      }));
+      tbody.innerHTML = rows.join("");
+      document.getElementById("kpiVerified").textContent = `${okCount} / ${PROOFS.length} Confirmed`;
+    }
+
+    async function inspectTx(hash) {
+      const out = document.getElementById("txInspector");
+      out.textContent = `Fetching ${HORIZON}/transactions/${hash} and /operations ...`;
+      try {
+        const [txR, opR] = await Promise.all([
+          fetch(`${HORIZON}/transactions/${hash}`).then(r => r.json()),
+          fetch(`${HORIZON}/transactions/${hash}/operations?limit=10`).then(r => r.json())
+        ]);
+        const ops = (opR._embedded && opR._embedded.records || []).map(o => ({
+          type: o.type,
+          from: o.from || o.source_account,
+          to: o.to,
+          amount: o.amount,
+          asset: o.asset_type === "native" ? "XLM" : (o.asset_code ? `${o.asset_code}:${o.asset_issuer.slice(0,6)}...` : undefined),
+          source_amount: o.source_amount,
+          claimants: o.claimants
+        }));
+        out.textContent = JSON.stringify({
+          hash: txR.hash,
+          successful: txR.successful,
+          ledger: txR.ledger_attr,
+          created_at: txR.created_at,
+          fee_charged_stroops: txR.fee_charged,
+          memo_type: txR.memo_type,
+          memo: txR.memo,
+          operations: ops
+        }, null, 2);
+      } catch (e) {
+        out.textContent = `Failed to load transaction: ${e}`;
+      }
+    }
+
+    async function loadClaimableBalance() {
+      const out = document.getElementById("cbOut");
+      try {
+        const r = await fetch(`${HORIZON}/claimable_balances/${CLAIMABLE_ID}`);
+        const d = await r.json();
+        document.getElementById("kpiEscrowStatus").textContent = d.id ? `Active on Ledger #${d.last_modified_ledger}` : "Claimed / Expired";
+        out.textContent = JSON.stringify({
+          id: d.id,
+          asset: d.asset,
+          amount: d.amount,
+          sponsor: d.sponsor,
+          last_modified_ledger: d.last_modified_ledger,
+          claimants: d.claimants
+        }, null, 2);
+      } catch (e) {
+        out.textContent = `Could not query claimable balance: ${e}`;
+      }
+    }
+
+    async function buildChallenge() {
+      const resource = document.getElementById("resPath").value.trim() || "/v1/rwa/treasury-yield";
+      const amount = document.getElementById("reqAmt").value.trim() || "1.25";
+      const asset = document.getElementById("reqAsset").value;
+      const nonce = Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, "0")).join("");
+      const expiresAt = Math.floor(Date.now() / 1000) + 300;
+      const canonical = `orbit402|v1|${PASSPHRASE}|${resource}|${MERCHANT}|${asset}|${amount}|${nonce}|${expiresAt}`;
+      const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(canonical)));
+      const hex = Array.from(digest).map(b => b.toString(16).padStart(2, "0")).join("");
+      const b64 = btoa(String.fromCharCode(...digest));
+      document.getElementById("challengeOut").textContent =
+`HTTP/1.1 402 Payment Required
+WWW-Authenticate: x402-stellar network="${PASSPHRASE}", destination="${MERCHANT}", asset="${asset}", amount="${amount}", nonce="${nonce}", expires_at="${expiresAt}", memo_hash_hex="${hex}"
+
+// Canonical Preimage:
+// ${canonical}
+// Expected Horizon Transaction memo_type="hash" (Base64):
+// ${b64}`;
+    }
+
+    loadHorizonStatus();
+    loadProofs();
+    loadClaimableBalance();
+    buildChallenge();
+    inspectTx("f1af34f458c082171cc9076f9da8e9672f46300ce22dca3669eff7ed8366437f");
+  </script>
+</body>
+</html>
